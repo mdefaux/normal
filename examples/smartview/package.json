@@ -1,0 +1,19 @@
+{
+  "name": "smartview",
+  "version": "1.0.0",
+  "description": "View and permission management service",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node www.js",
+    "test": "node --test test/",
+    "dbseed": "knex migrate:rollback && knex migrate:latest && knex seed:run"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.1",
+    "knex": "^2.1.0",
+    "normaly": "file:../..",
+    "pg": "^8.7.3"
+  }
+}
