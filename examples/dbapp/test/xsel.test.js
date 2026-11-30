@@ -1,35 +1,41 @@
 ﻿/**Tests the 'xsel' url parameter of the generic orm route,
- * selecting all fields plus a nested related entity (Project.User)
- * e.g. /orm/ProjectUser?xsel[]=*&xsel[]=Project.User
+ * selecting all fields plus nested related entities through a dotted path.
+ * Task.project -> Project (task_t.id_project)
+ * Project.owner -> User (project_t.id_user)
+ * e.g. /orm/Task?xsel[]=*&xsel[]=project.owner
  */
-describe('xsel: select related entities through url', function () {
+describe('xsel: select nested related entities through url', function () {
 
-    it('should select all fields and the nested User.email', function (done) {
+    it('should return tasks with the name of the project owner', function (done) {
         chai.request(server)
-            .get('/orm/Project?xsel[]=*&xsel[]=User.email')
+            .get('/orm/Task?xsel[]=*&xsel[]=project.owner')
             .end(function (err, res) {
                 should.not.exist(err);
                 res.should.have.status(200);
                 res.should.be.json;
                 res.body.should.be.a('array');
-                res.body.length.should.equal(4); // seeded project_user records
+                res.body.length.should.equal(4); // seeded task_t records
 
-                let first = res.body.find((r) => r.id === 1);
-                first.should.have.property('Project');
-                first.Project.should.be.a('object');
-                first.Project.id.should.equal(1);
-                first.Project.name.should.equal('Arance Attese');
+                let expected = {
+                    1: { title: 'Peel the oranges', project: 'Arance Attese', owner: 'Aaron Arancioni' },
+                    2: { title: 'Paint the bumpers', project: 'Bogus Bumpers', owner: 'Bill Bianchi' },
+                    3: { title: 'Check core collisions', project: 'Collision Core', owner: 'Chen Ciani' },
+                    4: { title: 'Squeeze the oranges', project: 'Arance Attese', owner: 'Aaron Arancioni' },
+                };
 
-                first.Project.should.have.property('User');
-                first.Project.User.should.be.a('object');
-                first.Project.User.id.should.equal(1);
-                first.Project.User.domainName.should.equal('aarancioni');
-                first.Project.User.name.should.equal('Aaron Arancioni');
-                first.Project.User.should.not.have.property('projects'); // 'many' relation is not a column
+                res.body.forEach((task) => {
+                    let exp = expected[task.id];
+                    should.exist(exp);
+                    task.title.should.equal(exp.title);
 
-                let fourth = res.body.find((r) => r.id === 4);
-                fourth.Project.name.should.equal('Collision Core');
-                fourth.Project.User.domainName.should.equal('cciani');
+                    task.should.have.property('project');
+                    task.project.should.be.a('object');
+                    task.project.name.should.equal(exp.project);
+
+                    task.project.should.have.property('owner');
+                    task.project.owner.should.be.a('object');
+                    task.project.owner.name.should.equal(exp.owner);
+                });
                 done();
             });
     });

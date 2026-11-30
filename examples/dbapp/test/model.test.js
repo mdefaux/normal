@@ -24,7 +24,7 @@ describe('Model test', function() {
                 // res.body.should.be.json;
                 res.body.should.have.property('columns');
                 res.body.columns.should.have.property('name');
-                res.body.columns.should.have.property('User');
+                res.body.columns.should.have.property('owner');
                 done();
             });
     });

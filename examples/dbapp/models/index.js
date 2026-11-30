@@ -11,4 +11,5 @@ module.exports = {
     DevicePrice: DevicePrice,
     Site: Site,
     ProjectUser: require( './ProjectUser' ),
+    Task: require( './Task' ),
 }
