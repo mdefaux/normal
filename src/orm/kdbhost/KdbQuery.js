@@ -15,7 +15,7 @@
 
 // const { ObjectLink } = require('../Model');
 const { Query } = require('../Query');
-const { Field, ObjectLink } = require('../Field');
+const { Field, ObjectLink, RelatedObjects } = require('../Field');
 const { FieldConditionDef, IsNullFieldConditionDef, IsNotNullFieldConditionDef } = require('../FieldConditionDef');
 const FieldCondition = require( '../FieldCondition' );
 const { FieldAggregation, FieldAggregationCount, FieldAllMainTable } = require('../FieldAggregation');
@@ -157,6 +157,10 @@ class KdbQuery extends Query {
             }
             if( name === fieldRef.nested?.requireObjectRead ) {
                 // related_object[name] = this.readRelated( record, fieldRef.nested );
+                return;
+            }
+            // 'many' relations are not columns of the related table
+            if( relatedField instanceof RelatedObjects ) {
                 return;
             }
             // this.qb.select(`${r.foreignTableAlias}.${relatedField.sqlSource} as ${r.foreignTableAlias}.${relatedField.sqlSource}`);
@@ -712,6 +716,10 @@ class KdbQuery extends Query {
             // if( name === tableModel.idField /*|| name === tableModel.labelField*/ ) {
             //     return;
             // }
+            // 'many' relations are not columns of the related table
+            if( relatedField instanceof RelatedObjects ) {
+                return;
+            }
             this.qb.select(`${r.foreignTableAlias}.${relatedField.sqlSource} as ${r.foreignTableAlias}.${relatedField.sqlSource}`);
             
             if( this.groups?.length > 0 ) {
