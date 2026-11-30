@@ -3,7 +3,7 @@
  * @returns { Promise<void> }
  */
 exports.up = function (knex) {
-    return knex.schema.createTable("partnumber", function (table) {
+    return knex.schema.createTable("device_model", function (table) {
         table.increments("id").primary();
         table.string("part_number").notNullable();
         table.string("description").notNullable();
@@ -18,5 +18,5 @@ exports.up = function (knex) {
  * @returns { Promise<void> }
  */
 exports.down = function (knex) {
-    return knex.schema.dropTable("partnumber");
+    return knex.schema.dropTable("device_model");
 };

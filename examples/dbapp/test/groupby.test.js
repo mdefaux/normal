@@ -1,4 +1,4 @@
-const {Vendor,Partnumber,Device} = require("./_common-schema.js");
+const {Vendor,DeviceModel,Device} = require("./_common-schema.js");
 const assert = require( "assert" );
 
 
@@ -8,24 +8,24 @@ const { URLquery } = require("normaly");
 describe( "GroupBy", function () {
     it( "returns the group by column", async function () {
         
-        let rs = await Device.select( Device.Partnumber )
-            .groupBy( Device.Partnumber )
+        let rs = await Device.select( Device.DeviceModel )
+            .groupBy( Device.DeviceModel )
             .exec();
             
         assert( rs.length === 5 );
-        assert(rs[0].Partnumber);
+        assert(rs[0].DeviceModel);
         // assert( rs[0].max );
         // assert( typeof rs[0].max === 'string'  );
         // assert( rs[0].max === 'SN005' );
     });
     it( "returns the group by field name", async function () {
         
-        let rs = await Device.select( 'Partnumber' )
-            .groupBy( 'Partnumber' )
+        let rs = await Device.select( 'DeviceModel' )
+            .groupBy( 'DeviceModel' )
             .exec();
             
         assert( rs.length === 5 );
-        assert(rs[0].Partnumber);
+        assert(rs[0].DeviceModel);
         // assert( rs[0].max );
         // assert( typeof rs[0].max === 'string'  );
         // assert( rs[0].max === 'SN005' );
@@ -78,15 +78,15 @@ describe( "GroupBy", function () {
       let rs = await Device.select( '*' )
           // .joinAllRelated()
           .where( Device.serial_number.like( '%4K5L6' ) )
-          // .groupBy( Device.Partnumber )
+          // .groupBy( Device.DeviceModel )
           // .debug()
           .exec();
           
       assert( rs.length === 1 );
-      assert( rs[0].Partnumber );
-      rs[0].Partnumber.should.have.property( 'id' );
-      assert( rs[0].Partnumber.id === 2 );
-      rs[0].Partnumber.should.not.have.property( 'name' );
+      assert( rs[0].DeviceModel );
+      rs[0].DeviceModel.should.have.property( 'id' );
+      assert( rs[0].DeviceModel.id === 2 );
+      rs[0].DeviceModel.should.not.have.property( 'name' );
       // assert( typeof rs[0].max === 'string'  );
       // assert( rs[0].max === 'SN005' );
   });
@@ -95,27 +95,27 @@ describe( "GroupBy", function () {
       let rs = await Device.select( '*' )
         .selectAllRelated()
         .where( Device.serial_number.like( '%4K5L6' ) )
-        // .groupBy( Device.Partnumber )
+        // .groupBy( Device.DeviceModel )
         // .debug()
         .exec();
           
       assert( rs.length === 1 );
-      assert( rs[0].Partnumber );
-      rs[0].Partnumber.should.have.property( 'id' );
-      assert( rs[0].Partnumber.id === 2 );
-      rs[0].Partnumber.should.have.property( 'part_number' );
-      assert( rs[0].Partnumber.part_number === 'DM2002' );
-      rs[0].Partnumber.should.have.property( 'description' );
-      assert( rs[0].Partnumber.description === 'Enterprise Switch' );
-      rs[0].Partnumber.should.have.property( 'vendor_foreign' );
-      assert( rs[0].Partnumber.vendor_foreign === 2 );  // TODO: should be an object itslef
+      assert( rs[0].DeviceModel );
+      rs[0].DeviceModel.should.have.property( 'id' );
+      assert( rs[0].DeviceModel.id === 2 );
+      rs[0].DeviceModel.should.have.property( 'part_number' );
+      assert( rs[0].DeviceModel.part_number === 'DM2002' );
+      rs[0].DeviceModel.should.have.property( 'description' );
+      assert( rs[0].DeviceModel.description === 'Enterprise Switch' );
+      rs[0].DeviceModel.should.have.property( 'vendor_foreign' );
+      assert( rs[0].DeviceModel.vendor_foreign === 2 );  // TODO: should be an object itslef
   });
   // it( "with Related but selected all and filter on an Object Lookup", async function () {
       
   //   let rs = await Device.select( '*' )
   //       .joinAllRelated()
-  //       .where( Device.Partnumber.like( '%2' ) )
-  //       // .groupBy( Device.Partnumber )
+  //       .where( Device.DeviceModel.like( '%2' ) )
+  //       // .groupBy( Device.DeviceModel )
   //       // .debug()
   //       .exec();
         
@@ -129,8 +129,8 @@ describe( "GroupBy", function () {
         
       let rs = await Device.select( '*' )
           .selectAllRelated()
-          // .where( Device.Partnumber.like( '%2' ) )
-          // .groupBy( Device.Partnumber )
+          // .where( Device.DeviceModel.like( '%2' ) )
+          // .groupBy( Device.DeviceModel )
           // .debug()
           .exec();
           
@@ -142,10 +142,10 @@ describe( "GroupBy", function () {
 
   it( "with selectAllRelated and none selected grouping an ObjectLookup", async function () {
       
-      let rs = await Device.select( Device.Partnumber )
+      let rs = await Device.select( Device.DeviceModel )
           .selectAllRelated( false )
-          // .where( Device.Partnumber.like( '%2' ) )
-          .groupBy( Device.Partnumber )
+          // .where( Device.DeviceModel.like( '%2' ) )
+          .groupBy( Device.DeviceModel )
           // .debug()
           .exec();
           

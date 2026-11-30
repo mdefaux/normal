@@ -1,4 +1,4 @@
-const {Partnumber,Device} = require("./_common-schema.js");
+const {DeviceModel,Device} = require("./_common-schema.js");
 const assert = require( "assert" );
 
 describe('All tests on SELECT conditions, with various parameters', function() {
@@ -25,8 +25,8 @@ describe('All tests on SELECT conditions, with various parameters', function() {
 
 
     // get data querying the model
-    it( "query Partnumber byId", async function () {
-        let rs = await Partnumber.select('*')
+    it( "query DeviceModel byId", async function () {
+        let rs = await DeviceModel.select('*')
             .byId( 1 );
         assert( !Array.isArray( rs ) );
         assert( rs.vendor_foreign.id === 1 );
@@ -35,7 +35,7 @@ describe('All tests on SELECT conditions, with various parameters', function() {
 
     it( "query all objectLookups (Vendor)", async function () {
         // record set
-        let query = Partnumber.select( Partnumber.vendor_foreign );
+        let query = DeviceModel.select( DeviceModel.vendor_foreign );
             // .where( Customer.name.equals( 'Yadel' ) )
         
         assert( query.relateds );
@@ -54,34 +54,34 @@ describe('All tests on SELECT conditions, with various parameters', function() {
 
 
         // tests on join/selectAllRelated
-        it( "query Partnumber without related", async function () {
+        it( "query DeviceModel without related", async function () {
                   assert( Device.metaData.name === 'Device' );
                   assert( Device.metaData.model.fields );
                   let rs = await Device.select('*')
                       .exec();
                   assert( rs.length > 0 );
-                  assert( rs[0].Partnumber.id === 3 );
-                  assert( !rs[0].Partnumber.part_number );
+                  assert( rs[0].DeviceModel.id === 3 );
+                  assert( !rs[0].DeviceModel.part_number );
               });
-        it( "query all objectLookups (Partnumber)", async function () {
+        it( "query all objectLookups (DeviceModel)", async function () {
             // prepares the query
-            let query = Device.select( Device.Partnumber );
+            let query = Device.select( Device.DeviceModel );
             
             assert( query.relateds );
-            assert( query.relateds.Partnumber );
+            assert( query.relateds.DeviceModel );
             assert( query.columns );
             assert( query.columns.length > 0 );
             assert( query.columns[0] );
-            assert( query.columns[0].field.name === 'Partnumber' );
-            assert( query.columns[0].foreignTableAlias === '_jt_PARTNUMBER_Partnumber' );
+            assert( query.columns[0].field.name === 'DeviceModel' );
+            assert( query.columns[0].foreignTableAlias === '_jt_DEVICE_MODEL_DeviceModel' );
             assert( query.columns[0].idFieldKey === 'device_model_id' );
-            assert( query.relateds.Partnumber );
+            assert( query.relateds.DeviceModel );
             // assert( rs.relateds.Vendor === rs.columns[1] );
             let rs = await query.exec();
             assert( rs.length > 0 );
-            assert( rs[0].Partnumber.part_number === 'DM3003' );
+            assert( rs[0].DeviceModel.part_number === 'DM3003' );
         });
-        it( "query '*' and all objectLookup (Partnumber)", async function () {
+        it( "query '*' and all objectLookup (DeviceModel)", async function () {
             // record set
             let query = Device.select('*')
                 // .joinAllRelated();
@@ -89,72 +89,72 @@ describe('All tests on SELECT conditions, with various parameters', function() {
                 // .where( Customer.name.equals( 'Yadel' ) )
             
             assert( query.relateds );
-            assert( query.relateds.Partnumber );
+            assert( query.relateds.DeviceModel );
             assert( query.columns );
             assert( query.columns.length > 1 );
             assert( query.columns[1] );
-            assert( query.columns[1].field.name === 'Partnumber' );
-            assert( query.columns[1].foreignTableAlias === '_jt_PARTNUMBER_Partnumber' );
+            assert( query.columns[1].field.name === 'DeviceModel' );
+            assert( query.columns[1].foreignTableAlias === '_jt_DEVICE_MODEL_DeviceModel' );
             assert( query.columns[1].idFieldKey === 'device_model_id' );
-            assert( query.relateds.Partnumber );
+            assert( query.relateds.DeviceModel );
             // assert( rs.relateds.Vendor === rs.columns[1] );
             let rs = await query.exec();
             assert( rs.length > 0 );
-            assert( rs[0].Partnumber.part_number === 'DM3003' );
+            assert( rs[0].DeviceModel.part_number === 'DM3003' );
         });
-        it( "query Device getting Partnumber description", async function () {
+        it( "query Device getting DeviceModel description", async function () {
             
             let rs = await Device.select('*')
-                .select( 'Partnumber' )
+                .select( 'DeviceModel' )
                 // .debug()
                 .exec();
             assert( rs.length > 0 );
-            assert( rs[0].Partnumber );
-            assert( rs[0].Partnumber.description );
-            assert( rs[0].Partnumber.description === 'Secure Firewall' );
+            assert( rs[0].DeviceModel );
+            assert( rs[0].DeviceModel.description );
+            assert( rs[0].DeviceModel.description === 'Secure Firewall' );
         });
     
         // new seeding doesn't have objectLink on objectLink
-        it( "query Device getting Partnumber.Vendor as object", async function () {
+        it( "query Device getting DeviceModel.Vendor as object", async function () {
             
             let query = Device //.select('*')
-                .select( 'Partnumber.vendor_foreign' )
+                .select( 'DeviceModel.vendor_foreign' )
 
         assert( query.relateds );
             assert( query.relateds.vendor_foreign );
-            assert( query.relateds.Partnumber );
+            assert( query.relateds.DeviceModel );
             assert( query.columns );
             assert( query.columns.length > 0 );
             assert( query.columns[0] );
-            assert( query.columns[0].field.name === 'Partnumber' );
-            assert( query.columns[0].foreignTableAlias === '_jt_PARTNUMBER_Partnumber' );
+            assert( query.columns[0].field.name === 'DeviceModel' );
+            assert( query.columns[0].foreignTableAlias === '_jt_DEVICE_MODEL_DeviceModel' );
             assert( query.columns[0].idFieldKey === 'device_model_id' );
             assert( query.columns[0].nested.field.name === 'vendor_foreign' );
             assert( query.columns[0].nested.foreignTableAlias === '_jt_VENDOR_vendor_foreign' );
-            assert( query.columns[0].nested.idFieldKey === '_jt_PARTNUMBER_Partnumber.vendor_id' );
+            assert( query.columns[0].nested.idFieldKey === '_jt_DEVICE_MODEL_DeviceModel.vendor_id' );
             // assert( rs.relateds.Vendor === rs.columns[1] );
             let rs = await query.exec();
             assert( rs.length > 0 );
             assert( rs[0].vendor_foreign === undefined );
     
             assert( rs.length > 0 );
-            assert( rs[0].Partnumber );
-            assert( rs[0].Partnumber.vendor_foreign );
-            assert( rs[0].Partnumber.vendor_foreign.id === 1 );
-            assert( rs[0].Partnumber.vendor_foreign.name === 'VendorX' );
+            assert( rs[0].DeviceModel );
+            assert( rs[0].DeviceModel.vendor_foreign );
+            assert( rs[0].DeviceModel.vendor_foreign.id === 1 );
+            assert( rs[0].DeviceModel.vendor_foreign.name === 'VendorX' );
         });
         it( "query Device without related by Id", async function () {
             let rs = await Device.select('*')
                 .selectAllRelated()
                 .byId( 1 );
             assert( !Array.isArray( rs ) );
-            assert( rs.Partnumber.id === 3 );
-            assert( rs.Partnumber.part_number === 'DM3003' );
+            assert( rs.DeviceModel.id === 3 );
+            assert( rs.DeviceModel.part_number === 'DM3003' );
         });
         it( "query all objectLookups (Vendor)", async function () {
             // record set
-            let query = Partnumber.select( Partnumber.vendor_foreign )
-                .where( Partnumber.part_number.equals( 'DM1001' ) )
+            let query = DeviceModel.select( DeviceModel.vendor_foreign )
+                .where( DeviceModel.part_number.equals( 'DM1001' ) )
                 // .where( Customer.name.equals( 'Yadel' ) )
             
             assert( query.relateds );
@@ -172,9 +172,9 @@ describe('All tests on SELECT conditions, with various parameters', function() {
         });
         it( "query '*' and all objectLookup (Vendor)", async function () {
             // query
-            let query = Partnumber.select('*')
+            let query = DeviceModel.select('*')
                 .selectAllRelated()
-                .where( Partnumber.id.equals( 1 ) );
+                .where( DeviceModel.id.equals( 1 ) );
             
             assert( query.relateds );
             assert( query.relateds.vendor_foreign );
@@ -189,35 +189,35 @@ describe('All tests on SELECT conditions, with various parameters', function() {
             assert( rs.length === 1 );
             assert( rs[0].vendor_foreign.name === 'VendorX' );
         });
-        it( "query Device getting Partnumber description", async function () {
+        it( "query Device getting DeviceModel description", async function () {
             // query
             let query = Device.select('*')
-                .select( 'Partnumber' )
-                .where( Partnumber.id.equals( 1 ) )
+                .select( 'DeviceModel' )
+                .where( DeviceModel.id.equals( 1 ) )
                 // .debug();
             
             assert( query.relateds );
     
             let rs = await query.exec();
             assert( rs.length === 6 );
-            assert( rs[0].Partnumber );
-            assert( rs[0].Partnumber.description );
-            assert( rs[0].Partnumber.description === 'High-speed Router' );
+            assert( rs[0].DeviceModel );
+            assert( rs[0].DeviceModel.description );
+            assert( rs[0].DeviceModel.description === 'High-speed Router' );
         });
-        it( "query Device getting Partnumber.Vendor as object", async function () {
+        it( "query Device getting DeviceModel.Vendor as object", async function () {
             
             let rs = await Device.select('*')
-                .select( 'Partnumber.vendor_foreign' )
+                .select( 'DeviceModel.vendor_foreign' )
                 .where( Device.id.equals( 1 ) )
-                // .select( Partnumber.Vendor )
-                // .select( Device.Partnumber.Vendor )
+                // .select( DeviceModel.Vendor )
+                // .select( Device.DeviceModel.Vendor )
                 // .joinAllRelated()
                 // .debug()
                 .exec();
             assert( rs.length === 1 );
-            assert( rs[0].Partnumber );
-            assert( rs[0].Partnumber.vendor_foreign );
-            assert( rs[0].Partnumber.vendor_foreign.id === 3 );
-            assert( rs[0].Partnumber.vendor_foreign.name === 'VendorZ' );
+            assert( rs[0].DeviceModel );
+            assert( rs[0].DeviceModel.vendor_foreign );
+            assert( rs[0].DeviceModel.vendor_foreign.id === 3 );
+            assert( rs[0].DeviceModel.vendor_foreign.name === 'VendorZ' );
         }); 
 });

@@ -1,4 +1,4 @@
-const {Partnumber,Device} = require("./_common-schema.js");
+const {DeviceModel,Device} = require("./_common-schema.js");
 const assert = require( "assert" );
 const models = require("../models/index");
 
@@ -117,10 +117,10 @@ describe('All tests on WHERE conditions, with various parameters', function() {
 
 
     // get data querying the model
-    it( "search for a device with null Partnumber", async function () {
+    it( "search for a device with null DeviceModel", async function () {
         
         let rs = await Device.select()
-            .where( Device.Partnumber.isNull() )
+            .where( Device.DeviceModel.isNull() )
             .exec();
             
         assert( rs.length === 0 );
@@ -137,8 +137,8 @@ describe('All tests on WHERE conditions, with various parameters', function() {
 
     it( "returns the less value of (string values)", async function () {
         
-        let rs = await Partnumber.select('*') 
-            .where( Partnumber.part_number.lessThan('DM3000') )
+        let rs = await DeviceModel.select('*') 
+            .where( DeviceModel.part_number.lessThan('DM3000') )
             .exec();
             
         assert( rs.length === 2 );
@@ -149,7 +149,7 @@ describe('All tests on WHERE conditions, with various parameters', function() {
     it( "returns the less value of object link", async function () {
         
         let rs = await Device.select('*') 
-            .where( Device.Partnumber.lessThan(3) ) // uses id
+            .where( Device.DeviceModel.lessThan(3) ) // uses id
             .exec();
             
         assert( rs.length === 10);
@@ -158,18 +158,18 @@ describe('All tests on WHERE conditions, with various parameters', function() {
      //   assert( rs[0].max === 'SN005' );
     });
 
-    it( "query Partnumber with where condition (id.equals)", async function () {
-        let rs = await Partnumber.select('*')
-            .where( Partnumber.id.equals( 1 ) )
+    it( "query DeviceModel with where condition (id.equals)", async function () {
+        let rs = await DeviceModel.select('*')
+            .where( DeviceModel.id.equals( 1 ) )
             .exec();
         assert( Array.isArray( rs ) );
         assert( rs.length === 1 );
         assert( rs[0].vendor_foreign.id === 1 );
         assert( !rs[0].vendor_foreign.name );
     });
-    it( "query Partnumber with a filter", async function () {
-        let rs = await Partnumber.select('*')
-            .where( Partnumber.part_number.equals( 'DM4004' ) )
+    it( "query DeviceModel with a filter", async function () {
+        let rs = await DeviceModel.select('*')
+            .where( DeviceModel.part_number.equals( 'DM4004' ) )
             .exec();
         assert( Array.isArray( rs ) );
         assert( rs.length === 1 );

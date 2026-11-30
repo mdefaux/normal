@@ -1,12 +1,12 @@
-const {Vendor,Partnumber,Device} = require("./_common-schema.js");
+const {Vendor,DeviceModel,Device} = require("./_common-schema.js");
 const assert = require( "assert" );
 
 
 describe( "less functions", function () {
     it( "returns the less value of (string values)", async function () {
         
-        let rs = await Partnumber.select('*') 
-            .where( Partnumber.part_number.lessThan('DM3000') )
+        let rs = await DeviceModel.select('*') 
+            .where( DeviceModel.part_number.lessThan('DM3000') )
             .exec();
             
         assert( rs.length === 2 );
@@ -17,7 +17,7 @@ describe( "less functions", function () {
     it( "returns the less value of object link", async function () {
         
         let rs = await Device.select('*') 
-            .where( Device.Partnumber.lessThan(3) ) // uses id
+            .where( Device.DeviceModel.lessThan(3) ) // uses id
             .exec();
             
         assert( rs.length === 10);
