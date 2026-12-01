@@ -121,6 +121,11 @@ class KdbQuery extends Query {
             nested[fieldRef.nested.requireObjectRead] = this.readRelated(record, fieldRef.nested, related_object || {});
         }
 
+        // the link is only a path to a nested object (e.g. grouping by 'project.owner')
+        if (fieldRef.pathOnly) {
+            return nested;
+        }
+
         if (related_object && Object.keys(related_object).length > 0) {
             return { ...related_object, ...nested };
         }
@@ -539,6 +544,10 @@ class KdbQuery extends Query {
             this.fetch();
         }
 
+        if (Array.isArray(this.groups) && this.groups.some(g => g?.groupPath)) {
+            return this.buildGroupedSelect(fields);
+        }
+
       
         // handle groupBy
         if (this.groups && (!fields || fields.length === 0)) {
@@ -646,6 +655,71 @@ class KdbQuery extends Query {
             }
     
         });
+        return this;
+    }
+
+    /**Builds the select clause when grouping by a nested path (e.g. 'project.owner'):
+     * only grouped columns and aggregations can be selected, so '*' and
+     * other selected columns are ignored.
+     * 
+     * @param {*} fields selected columns
+     * @returns 
+     */
+    buildGroupedSelect(fields) {
+        let tableName = this.tableAlias || this.model.dbTableName || this.model.name;
+        let readColumns = [];
+
+        (fields || [])
+            .filter(f => f instanceof FieldAggregation 
+                && !(f instanceof FieldAggregationCount) 
+                && !(f instanceof FieldAllMainTable))
+            .forEach(f => {
+                f.toQuery(this);
+                readColumns.push(f);
+            });
+
+        this.groups.forEach(g => {
+            const field = g.field || g;
+
+            if (!g.groupPath) {
+                this.qb.select(`${tableName}.${field.sqlSource}`);
+                if (field instanceof ObjectLink) {
+                    this.selectRelatedDetails(g);
+                }
+                readColumns.push(g);
+                return;
+            }
+
+            if (!(field instanceof ObjectLink)) {
+                throw new Error(`Grouping by '${g.groupPath}' is not supported: last element of a path must be an ObjectLink.`);
+            }
+
+            // selects (and groups by) the columns of the last joined table
+            this.selectRelatedDetails(field);
+
+            // builds the chain used by readRecord to compose nested objects
+            let entity, leftTableAlias, chain, last;
+            g.groupPath.split('.').forEach((name) => {
+                const linkField = (entity ? entity[name] : this[name]).field;
+                const isLast = linkField === field;
+                const selection = {
+                    field: linkField,
+                    leftTableAlias: leftTableAlias,
+                    requireObjectRead: linkField.name,
+                    pathOnly: !isLast,
+                };
+                if (last) {
+                    last.nested = selection;
+                }
+                chain = chain || selection;
+                last = selection;
+                leftTableAlias = linkField.getSelection().foreignTableAlias;
+                entity = linkField.toEntity;
+            });
+            readColumns.push(chain);
+        });
+
+        this.columns = readColumns;
         return this;
     }
 

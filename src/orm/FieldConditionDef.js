@@ -168,7 +168,8 @@ class FieldConditionDef {
                 throw new Error( `Column not specified for condition '${this.type}'.`)
             }
 
-            this.field = query[ this.columnName ];
+            this.field = query[ this.columnName ] 
+                || ( this.columnName.includes( '.' ) && query.resolveFieldPath?.( this.columnName ) );
             if ( !this.field ) {
                 throw new Error( `Column '${this.columnName}' not present in query/entity '${query.entity.metaData.name}'.`)
             }
