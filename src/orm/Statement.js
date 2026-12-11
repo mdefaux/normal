@@ -156,9 +156,11 @@ class Statement {
         objectRecord = this.entity.parse( objectRecord );
 
         let rawEntries = Object.entries( objectRecord )
-            .map( ([fieldName,value]) => (
-                this.entity.model.fields[ fieldName ].toRaw( value )
-            ));
+            .map( ([fieldName,value]) => {
+                const field = this.entity.model.fields[ fieldName ];
+                field.validateWrite( value );
+                return field.toRaw( value );
+            });
 
         return Object.fromEntries( rawEntries );
     }

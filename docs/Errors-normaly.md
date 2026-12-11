@@ -80,3 +80,34 @@ in ComponenteDef
 
    model.string("part_number").label("PART NUMBER");
   model.label("part_number");  <---- FIX THE NAME
+
+## NORMALY-0005 Field is required and cannot be null.
+An explicit `null` was written to a field defined with `.required()` (scalar or `objectLink`). The statement is not sent to the database.
+
+@example
+
+   NORMALY-0005 Field 'requiredLink' is required and cannot be null.
+
+@solution
+Pass a value, or omit the property if the database default should apply. See [Nullable and json fields](./Nullable-and-json-fields.md).
+
+## NORMALY-0007 Operator not supported on json field.
+A condition other than `isNull` / `isNotNull` was used on a `json` field.
+
+@example
+
+   NORMALY-0007 Operator 'in' is not supported on json field 'payload'.
+
+## NORMALY-0008 json field used as id or label.
+A `json` field was declared as the id or the label of an entity.
+
+@example
+
+   NORMALY-0008 json field 'payload' cannot be the id of entity 'Doc'.
+
+## NORMALY-0009 json fields not supported by the database client.
+The entity has `json` fields but the knex client is not one of `pg`, `postgres`, `postgresql`, `mysql`, `mysql2`.
+
+@example
+
+   NORMALY-0009 entity 'Doc' has json fields, not supported by knex client 'sqlite3'. Supported clients: pg, postgres, postgresql, mysql, mysql2.

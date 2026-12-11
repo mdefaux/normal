@@ -81,6 +81,23 @@ class FieldDef {
         return this;
     }
 
+    /**Marks the field as accepting SQL NULL (the default).
+     * @param {boolean} value - false is equivalent to `.required()`
+     */
+    nullable( value = true ) {
+        this.targetField.required = !value;
+        return this;
+    }
+
+    /**Marks the field as required: an explicit null written to it throws
+     * NORMALY-0005. Use it on scalar fields and objectLink foreign keys.
+     * Omitted properties are not checked: the database default applies.
+     */
+    required( value = true ) {
+        this.targetField.required = value;
+        return this;
+    }
+
     save( value ) {
         this.targetField.save = value;
         return this;
@@ -160,6 +177,9 @@ class ModelDef {
         if(!this.model.fields[fieldName]) {
             throw new Error(`'${fieldName}' not found in model fields.`);
         }
+        if( this.model.fields[fieldName] instanceof fields.JsonField ) {
+            throw new Error( `NORMALY-0008 json field '${fieldName}' cannot be the id of entity '${this.entity.metaData.name}'.` );
+        }
 
         this.model.idField = fieldName;
         return this.model.fields[ fieldName ];
@@ -170,6 +190,9 @@ class ModelDef {
         // if ( !this.model.fields[ fieldName ] ) {
         //     this.string( fieldName );
         // }
+        if( this.model.fields[ fieldName ] instanceof fields.JsonField ) {
+            throw new Error( `NORMALY-0008 json field '${fieldName}' cannot be the label of entity '${this.entity.metaData.name}'.` );
+        }
 
         this.model.labelField = fieldName;
 
@@ -215,6 +238,16 @@ class ModelDef {
     boolean( fieldName )
     {
         this.model.fields[ fieldName ] = new fields.BooleanField( fieldName );
+
+        return new FieldDef( this.model.fields[ fieldName ] );
+    }
+
+    /**Defines a JSON column that holds native JavaScript values.
+     * Supported by the pg and mysql2 clients only.
+     */
+    json( fieldName )
+    {
+        this.model.fields[ fieldName ] = new fields.JsonField( fieldName );
 
         return new FieldDef( this.model.fields[ fieldName ] );
     }

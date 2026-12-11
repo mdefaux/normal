@@ -272,6 +272,10 @@ class EntityBE {
                     .find( f => (f.sourceField === currentKey) ));
 
                 if ( field ) {
+                    // omitted properties are not written: keeps "undefined" distinct from null
+                    if ( currentValue === undefined ) {
+                        return prevValue;
+                    }
                     return { ...prevValue, [ field.name ]: field.parseValue( currentValue )}
                 }
 

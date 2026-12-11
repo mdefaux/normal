@@ -87,6 +87,10 @@ var Project = store.entity('Project', model => {
 module.exports = Project;
 ```
 
+## Nullable and json fields
+
+Fields are nullable by default; use `.required()` to reject explicit `null` writes. Optional links read as `null` when the foreign key is `NULL`. `json` fields work on PostgreSQL and MySQL. See [Nullable and json fields](./docs/Nullable-and-json-fields.md).
+
 ## Defines a route in node express
 
 ```javascript

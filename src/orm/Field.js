@@ -119,11 +119,22 @@ class Field {
             name: this.name,
             type:  this.type,
             mandatory: this.mandatory,
+            nullable: !this.required,
             ...this.label !== undefined && {label: this.label},
             // disabled if we don't want that FE knows about db source name
             // ...this.sourceField !== undefined && {sourceField: this.sourceField},
             ...this.visibile !== undefined && {visible: this.visible},
             ...this.defaultColumnWidth !== undefined && {defaultColumnWidth: this.defaultColumnWidth},
+        }
+    }
+
+    /**Rejects an explicit null written to a required field.
+     * Fields are nullable unless declared with `.required()`.
+     * An omitted value is never checked here: the database decides.
+     */
+    validateWrite( value ) {
+        if ( value === null && this.required ) {
+            throw new Error( `NORMALY-0005 Field '${this.name}' is required and cannot be null.` );
         }
     }
 
@@ -286,6 +297,48 @@ class BooleanField extends Field
     }
 }
 
+/**JSON field: holds native JavaScript values (objects, arrays, strings, numbers, booleans).
+ * Values are serialized to JSON text on write. Reads rely on the driver to parse
+ * the JSON column (supported by the pg and mysql2 clients).
+ * Conditions other than isNull/isNotNull are not supported on JSON columns.
+ */
+class JsonField extends Field
+{
+    constructor(name)
+    {
+        super(name, "json");
+    }
+
+    toRaw( value ) {
+        if ( value === null ) {
+            return [ this.sqlSource, null ];
+        }
+        return [ this.sqlSource, JSON.stringify( value ) ];
+    }
+
+    parseValue( value ) {
+        return value;
+    }
+
+    equalValues( valueA, valueB ) {
+        return JSON.stringify( valueA ) === JSON.stringify( valueB );
+    }
+
+    unsupported( operator ) {
+        throw new Error( `NORMALY-0007 Operator '${operator}' is not supported on json field '${this.name}'.` );
+    }
+
+    in() { this.unsupported( 'in' ); }
+    notIn() { this.unsupported( 'not in' ); }
+    equals() { this.unsupported( '=' ); }
+    notEquals() { this.unsupported( '<>' ); }
+    like() { this.unsupported( 'like' ); }
+    lessThan() { this.unsupported( '<' ); }
+    lessOrEqualThan() { this.unsupported( '<=' ); }
+    greaterThan() { this.unsupported( '>' ); }
+    greaterOrEqualThan() { this.unsupported( '>=' ); }
+}
+
 
 /*
  * RELATIONS
@@ -315,6 +368,7 @@ class Relation extends Field {
             name: this.name,
             type:  this.type,
             mandatory: this.mandatory,
+            nullable: !this.required,
             // ...this.label !== undefined && {label: this.label},
             // disabled if we don't want that FE knows about db source name
             // ...this.sourceField !== undefined && {sourceField: this.sourceField},
@@ -599,6 +653,7 @@ module.exports = {
     NumberField: NumberField,
     IntegerField: IntegerField,
     BooleanField: BooleanField,
+    JsonField: JsonField,
     RelatedObjects: RelatedObjects,
     ObjectLink: ObjectLink,
     PartsOf: PartsOf,

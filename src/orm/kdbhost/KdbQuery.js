@@ -129,6 +129,23 @@ class KdbQuery extends Query {
         if (related_object && Object.keys(related_object).length > 0) {
             return { ...related_object, ...nested };
         }
+
+        // optional link without a target: SQL NULL is read back as null, not as { id: null }
+        if (record[fieldIdName] === null && Object.keys(nested).length === 0) {
+            delete record[fieldKey];
+            if (fieldName !== field.sourceField) {
+                delete record[field.sourceField];
+            }
+            if (fieldRef.requireObjectRead) {
+                Object.entries(field.toEntity.metaData.model.fields).forEach(([name, relatedField]) => {
+                    if (!(relatedField instanceof RelatedObjects)) {
+                        delete record[`${r.foreignTableAlias}.${relatedField.sqlSource}`];
+                    }
+                });
+            }
+            return null;
+        }
+
         related_object = {
             [r.foreignId]: record[fieldIdName] || processedRecord[fieldName] || null,
             // [r.foreignLabelName]: record[fieldKey],
