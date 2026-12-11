@@ -1,12 +1,12 @@
-const {Vendor,Partnumber,Device} = require("./_common-schema.js");
+const {Vendor,DeviceModel,Device} = require("./_common-schema.js");
 const assert = require( "assert" );
 
 
 describe( "Is Null", function () {
-    it( "search for a device with null Partnumber", async function () {
+    it( "search for a device with null DeviceModel", async function () {
         
         let rs = await Device.select()
-            .where( Device.Partnumber.isNull() )
+            .where( Device.DeviceModel.isNull() )
             .exec();
             
         assert( rs.length === 0 );

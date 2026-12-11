@@ -16,7 +16,8 @@ var Project = store.entity('Project', model => {
   model.string('description');  // description
   
   model.objectLink(User)      // Links to User model
-    .source('id_user');     // specifies the foreign key column on table project_t to user_t
+    .source('id_user')
+    .rename('owner');     // specifies the foreign key column on table project_t to user_t
 
   model.date('start_date');  // description
 });

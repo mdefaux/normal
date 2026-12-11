@@ -7,8 +7,8 @@ const data = require('../../data/device_model.json');
  */
 exports.seed = async function(knex) {
   // Deletes ALL existing entries
-  await knex('partnumber').del()
-  await knex('partnumber').insert( data
+  await knex('device_model').del()
+  await knex('device_model').insert( data
   //   [
   //   { name: "PN001", description: "Part A", type_id: 1, vendor_id: 1 },
   //   { name: "PN002", description: "Part B", type_id: 2, vendor_id: 2 },

@@ -5,8 +5,8 @@ const Vendor = store.entity( 'Vendor', (model) => {
     model.string( 'name' );
     model.label( 'name' );
 } );
-const Partnumber = store.entity( 'Partnumber', (model) => {
-    model.source( 'partnumber' );
+const DeviceModel = store.entity( 'DeviceModel', (model) => {
+    model.source( 'device_model' );
     // model.string( 'name' );
     // model.label( 'name' );
     model.string("part_number");
@@ -21,8 +21,7 @@ const Device = store.entity( 'Device', (model) => {
     model.string( 'serial_number' );
     model.label( 'serial_number' );
     model.string("ip_address");
-  //  model.objectLink( Partnumber ).source( 'partnumber_id' );
-    model.objectLink( Partnumber ).source( 'device_model_id' );
+    model.objectLink( DeviceModel ).source( 'device_model_id' );
 
     model.number("sell_price");
     model.number("buy_price");
@@ -34,6 +33,6 @@ const Device = store.entity( 'Device', (model) => {
 
 module.exports = {
     Vendor: Vendor,
-    Partnumber: Partnumber,
+    DeviceModel: DeviceModel,
     Device: Device
 }

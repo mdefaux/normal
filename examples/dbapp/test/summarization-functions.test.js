@@ -1,4 +1,4 @@
-const {Vendor,Partnumber,Device} = require("./_common-schema.js");
+const {Vendor,DeviceModel,Device} = require("./_common-schema.js");
 const assert = require( "assert" );
 
 
@@ -29,7 +29,7 @@ describe( "Max functions", function () {
     });
     it( "returns the maximum value of Object lookup", async function () {
         // this one uses FieldConditionDef .max method
-        let rs = await Device.select( Device.Partnumber.max() )
+        let rs = await Device.select( Device.DeviceModel.max() )
             .exec();
             
         assert( rs.length === 1 );
@@ -42,8 +42,8 @@ describe( "Max functions", function () {
         let rs = await Device.select(  )
             //.andWhere(cp =>
             .where(cp =>
-                cp.Partnumber.equals( Device
-                    .select( Device.Partnumber.max() )
+                cp.DeviceModel.equals( Device
+                    .select( Device.DeviceModel.max() )
                     .alias("inner")
                     // .select(versionedEntity.Versione.max())
                     .where(icp => icp.id.equals(cp.id))

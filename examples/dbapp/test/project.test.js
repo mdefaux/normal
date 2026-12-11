@@ -10,7 +10,7 @@ describe('Project test', function() {
                 res.body.length.should.equal(5); // number of project
                 res.body[0].should.have.property('id');
                 res.body[0].should.have.property('name');
-                res.body[0].should.have.property('User');
+                res.body[0].should.have.property('owner');
                 done();
             });
     });
@@ -24,7 +24,7 @@ describe('Project test', function() {
                 res.body.length.should.equal(3); // number of project
                 res.body[0].should.have.property('id');
                 res.body[0].should.have.property('name');
-                res.body[0].should.have.property('User');
+                res.body[0].should.have.property('owner');
                 done();
             });
     });

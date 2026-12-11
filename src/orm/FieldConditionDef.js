@@ -168,7 +168,8 @@ class FieldConditionDef {
                 throw new Error( `Column not specified for condition '${this.type}'.`)
             }
 
-            this.field = query[ this.columnName ];
+            this.field = query[ this.columnName ] 
+                || ( this.columnName.includes( '.' ) && query.resolveFieldPath?.( this.columnName ) );
             if ( !this.field ) {
                 throw new Error( `Column '${this.columnName}' not present in query/entity '${query.entity.metaData.name}'.`)
             }
@@ -211,6 +212,34 @@ class FieldConditionDef {
             }
         }
         return this.value;
+    }
+
+    match(record) {
+        const fieldName = this.field.sourceField || this.field.name;
+        const recordValue = record[fieldName];
+
+        switch (this.type) {
+            case '=':
+                return recordValue === this.value;
+            case '<>':
+                return recordValue !== this.value;
+            case 'in':
+                return this.value.includes(recordValue);
+            case 'not in':
+                return !this.value.includes(recordValue);
+            case '<':
+                return recordValue < this.value;
+            case '<=':
+                return recordValue <= this.value;
+            case '>':
+                return recordValue > this.value;
+            case '>=':
+                return recordValue >= this.value;
+            case 'like':
+                return String(recordValue).includes(this.value);
+            default:
+                return false;
+        }
     }
 
     toQuery(query) {

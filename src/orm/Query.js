@@ -196,6 +196,40 @@ chainSelectedColum( columnSeq, entity, leftTableAlias ) {
 }
 
 
+/**Resolves a dotted path of ObjectLinks (e.g. 'project.owner' or 'project.owner.email')
+ * to the field wrapper of its last segment, joining every ObjectLink along the path.
+ * 
+ * @param {string} path 
+ * @returns the field wrapper with sourceAlias set to the joined table alias
+ */
+resolveFieldPath( path ) {
+  let entity, leftTableAlias, fieldWrapper;
+
+  path.split('.').forEach( (name, index, segments) => {
+    fieldWrapper = entity ? entity[ name ] : this[ name ];
+    if ( !fieldWrapper ) {
+      throw new Error( `Unknown column '${name}' in Entity '${entity ? entity.metaData.name : this.model.name}'.` );
+    }
+    if ( fieldWrapper.field instanceof ObjectLink ) {
+      this.joinRelated( fieldWrapper, entity, leftTableAlias );
+      if ( leftTableAlias ) {
+        // the foreign key column belongs to the previously joined table
+        fieldWrapper.sourceAlias = leftTableAlias;
+      }
+      leftTableAlias = fieldWrapper.field.getSelection().foreignTableAlias;
+      entity = fieldWrapper.field.toEntity;
+    }
+    else if ( index < segments.length - 1 ) {
+      throw new Error( `Column '${name}' in path '${path}' is not an ObjectLink.` );
+    }
+    else {
+      fieldWrapper.sourceAlias = leftTableAlias;
+    }
+  });
+
+  return fieldWrapper;
+}
+
   /**Joins with all the related objects
    * 
    * TODO: gets relation from relation set instead scanning 
@@ -442,9 +476,14 @@ chainSelectedColum( columnSeq, entity, leftTableAlias ) {
 
     if (typeof column === 'string') {
       // field = this.model.fields[column];
-      field = this[column]; // TODO: use of getColumnRef ?
+      field = column.includes('.') 
+        ? this.resolveFieldPath(column) 
+        : this[column]; // TODO: use of getColumnRef ?
       if (!field) {
         throw new Error(`Unknown field '${column}' in entity '${this.model.name}'.`);
+      }
+      if (column.includes('.')) {
+        field.groupPath = column;
       }
     }
     else if (column instanceof Field) {
