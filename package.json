@@ -26,7 +26,7 @@
   "homepage": "https://github.com/mdefaux/normal#readme",
   "devDependencies": {
     "knex": "^3.3.0",
-    "mocha": "^10.2.0",
+    "mocha": "^11.8.0",
     "mysql2": "^3.26.6",
     "nyc": "^15.1.0",
     "pg": "^8.23.1"
