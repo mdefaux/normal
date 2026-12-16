@@ -200,6 +200,27 @@ describe('nullable and required fields', () => {
     });
 });
 
+describe('model field named like a query property', () => {
+    const selfNamed = store.entity('NullableSelfNamed', (model) => {
+        model.source('nullable_self_named');
+        model.number('id');
+        model.label('id');
+        model.objectLink(target, 'entity').nullable();
+    });
+
+    it('does not shadow the query entity and builds a where on the field', () => {
+        const query = new KdbQuery(selfNamed, knexPg).select('*').where(selfNamed.entity.equals(1));
+        assert.strictEqual(query.entity, selfNamed);
+        assert.doesNotThrow(() => query.build());
+        assert.match(query.qb.toSQL().sql, /where/i);
+    });
+
+    it('keeps query-level accessors for ordinary field names', () => {
+        const query = new KdbQuery(item, knexPg);
+        assert.strictEqual(query.title.sourceAlias, 'nullable_item');
+    });
+});
+
 after(async () => {
     await Promise.all([knexPg.destroy(), knexMy.destroy(), knexSqlite.destroy()]);
 });

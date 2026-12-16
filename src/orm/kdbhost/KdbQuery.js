@@ -41,7 +41,19 @@ class KdbQuery extends Query {
     }
 
     setup() {
+        // Query state assigned after construction. A field with one of these names,
+        // or with the name of an existing property/method, is not exposed on the query
+        // (it would shadow it); it stays reachable through the entity, e.g. Model.entity.
+        const reservedNames = new Set([
+            'model', 'factory', 'columns', 'relateds', 'manyRelateds', 'joins', 'groups',
+            'orderedColumns', 'range', 'filters', 'limit', 'offset', 'translateRecord',
+            'beforeExecCallback', 'processedRecord', 'externals', 'trx', 'hints', 'debugOn',
+            'knex', 'qb', 'customQB', 'builtCondition', 'tableAlias',
+        ]);
         Object.entries(this.entity.metaData.model.fields).forEach(([key, field]) => {
+            if (field.name in this || reservedNames.has(field.name)) {
+                return;
+            }
             Object.defineProperty(this, field.name, {
                 get: function () {
                     let copy = this.entity.metaData.model.fields[field.name].copy();
